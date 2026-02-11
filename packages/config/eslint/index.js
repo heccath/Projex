@@ -5,14 +5,8 @@ module.exports = {
   rules: {
     '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
     '@typescript-eslint/no-explicit-any': 'warn',
-    'import/order': [
-      'error',
-      {
-        groups: ['builtin', 'external', 'internal', 'parent', 'sibling', 'index'],
-        'newlines-between': 'always',
-        alphabetize: { order: 'asc', caseInsensitive: true },
-      },
-    ],
+    // Import ordering handled by prettier-plugin-sort-imports
+    'import/order': 'off',
     'no-console': ['warn', { allow: ['warn', 'error'] }],
     'prefer-const': 'error',
   },

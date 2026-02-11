@@ -1,0 +1,234 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  PM
+  REVIEWER
+}
+
+enum ProjectStatus {
+  DRAFT
+  IN_PROGRESS
+  COMPLETE
+}
+
+model User {
+  id             String      @id @default(uuid())
+  email          String      @unique
+  name           String?
+  passwordHash   String?
+  image          String?
+  provider       String?     @default("email")
+  preferredModel String?     @default("anthropic/claude-sonnet-4-20250514")
+  emailVerified  DateTime?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  deletedAt      DateTime?
+  deletionRequestedAt    DateTime?
+  deletionToken          String?   @unique
+  deletionTokenExpiresAt DateTime?
+
+  tenants        UserTenant[]
+  apiKeys        ApiKey[]
+  refreshTokens  RefreshToken[]
+  projects       Project[]
+  invitations    Invitation[]
+  projectAccess  ProjectAccess[]
+  quotaUsage     QuotaUsage[]
+
+  @@index([email])
+  @@index([deletedAt])
+}
+
+model Tenant {
+  id        String      @id @default(uuid())
+  name      String
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  deletedAt DateTime?
+
+  members     UserTenant[]
+  apiKeys     ApiKey[]
+  projects    Project[]
+  invitations Invitation[]
+
+  @@index([deletedAt])
+}
+
+model UserTenant {
+  id       String   @id @default(uuid())
+  userId   String
+  tenantId String
+  role     Role     @default(PM)
+  joinedAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tenantId])
+  @@index([tenantId])
+  @@index([userId])
+}
+
+model ApiKey {
+  id           String   @id @default(uuid())
+  userId       String
+  tenantId     String
+  encryptedKey String
+  keyHint      String
+  provider     String   @default("openrouter")
+  isDefault    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([userId, tenantId])
+  @@index([tenantId])
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([token])
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Project {
+  id          String        @id @default(uuid())
+  name        String
+  description String
+  status      ProjectStatus @default(DRAFT)
+  tenantId    String
+  createdById String
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  deletedAt   DateTime?
+
+  tenant    Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdBy User   @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  sections      DocumentSection[]
+  prompts       Prompt[]
+  projectAccess ProjectAccess[]
+
+  @@index([tenantId])
+  @@index([createdById])
+  @@index([deletedAt])
+}
+
+model DocumentSection {
+  id        String    @id @default(uuid())
+  projectId String
+  tenantId  String
+  type      String
+  title     String
+  content   String
+  order     Int
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@index([tenantId])
+}
+
+model Prompt {
+  id        String    @id @default(uuid())
+  projectId String
+  tenantId  String
+  title     String
+  content   String
+  type      String
+  order     Int
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@index([tenantId])
+}
+
+model ProjectAccess {
+  id        String   @id @default(uuid())
+  projectId String
+  userId    String
+  tenantId  String
+  createdAt DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+  @@index([userId])
+  @@index([tenantId])
+}
+
+model Invitation {
+  id          String    @id @default(uuid())
+  tenantId    String
+  email       String
+  role        Role      @default(PM)
+  status      String    @default("PENDING")
+  token       String    @unique @default(uuid())
+  projectId   String?
+  invitedById String
+  expiresAt   DateTime
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  tenant    Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  invitedBy User    @relation(fields: [invitedById], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([email])
+  @@index([token])
+}
+
+model VerificationToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  email     String
+  type      String   @default("EMAIL_VERIFICATION")
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([token])
+  @@index([email])
+  @@index([expiresAt])
+}
+
+model QuotaUsage {
+  id          String   @id @default(uuid())
+  userId      String
+  tenantId    String
+  tokensUsed  Int      @default(0)
+  periodStart DateTime
+  periodEnd   DateTime
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tenantId, periodStart])
+  @@index([userId, tenantId])
+  @@index([tenantId])
+  @@index([periodStart, periodEnd])
+}

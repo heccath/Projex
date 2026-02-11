@@ -27,6 +27,10 @@ runs:
       shell: bash
       run: pnpm install --frozen-lockfile
 
+    - name: Generate Prisma Client
+      shell: bash
+      run: pnpm --filter api prisma:generate
+
     - name: Lint
       shell: bash
       run: pnpm lint

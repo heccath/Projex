@@ -1,15 +1,16 @@
 import React from 'react';
 
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
-  variant?: 'default' | 'bordered' | 'elevated';
+  variant?: 'default' | 'bordered' | 'elevated' | 'glass';
   padding?: 'none' | 'sm' | 'md' | 'lg';
   children: React.ReactNode;
 }
 
 const variantStyles = {
   default: 'bg-white',
-  bordered: 'bg-white border border-gray-200',
-  elevated: 'bg-white shadow-lg',
+  bordered: 'bg-white border border-slate-200 shadow-sm',
+  elevated: 'bg-white shadow-lg border border-slate-100',
+  glass: 'glass shadow-lg shadow-black/5',
 };
 
 const paddingStyles = {
@@ -28,7 +29,7 @@ export const Card: React.FC<CardProps> = ({
 }) => {
   return (
     <div
-      className={`rounded-lg ${variantStyles[variant]} ${paddingStyles[padding]} ${className} `}
+      className={`${variant === 'glass' ? 'rounded-2xl' : 'rounded-lg'} ${variantStyles[variant]} ${paddingStyles[padding]} ${className} `}
       {...props}
     >
       {children}
@@ -54,7 +55,7 @@ export interface CardTitleProps extends React.HTMLAttributes<HTMLHeadingElement>
 
 export const CardTitle: React.FC<CardTitleProps> = ({ className = '', children, ...props }) => {
   return (
-    <h3 className={`text-lg font-semibold text-gray-900 ${className}`} {...props}>
+    <h3 className={`text-lg font-semibold text-slate-900 ${className}`} {...props}>
       {children}
     </h3>
   );
@@ -66,7 +67,7 @@ export interface CardContentProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export const CardContent: React.FC<CardContentProps> = ({ className = '', children, ...props }) => {
   return (
-    <div className={`text-gray-600 ${className}`} {...props}>
+    <div className={`text-slate-600 ${className}`} {...props}>
       {children}
     </div>
   );
@@ -78,7 +79,7 @@ export interface CardFooterProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export const CardFooter: React.FC<CardFooterProps> = ({ className = '', children, ...props }) => {
   return (
-    <div className={`mt-4 border-t border-gray-200 pt-4 ${className}`} {...props}>
+    <div className={`mt-4 border-t border-slate-200/50 pt-4 ${className}`} {...props}>
       {children}
     </div>
   );

@@ -183,20 +183,13 @@ function calculateTotal(items: any): any {
 
 ```typescript
 // ✅ Bon - imports organisés
-import { useState, useEffect } from 'react';
-
-import { Button } from '@repo/ui';
-import { formatDate } from '@repo/utils';
+import { useEffect, useEffect, useState, useState } from 'react';
 import type { User } from '@repo/types';
-
-import { UserCard } from './components/UserCard';
-import { useUser } from './hooks/useUser';
-
+import { Button, Button } from '@repo/ui';
+import { formatDate } from '@repo/utils';
 // ❌ Mauvais - imports désorganisés
-import { UserCard } from './components/UserCard';
-import { useState, useEffect } from 'react';
-import { Button } from '@repo/ui';
-import { useUser } from './hooks/useUser';
+import { UserCard, UserCard } from './components/UserCard';
+import { useUser, useUser } from './hooks/useUser';
 ```
 
 **Ordre des imports:**
@@ -238,7 +231,7 @@ if (user.role === 'admin') {
 
 ```typescript
 // ✅ Bon - utiliser Result
-import { tryCatchAsync, match } from '@repo/result';
+import { match, tryCatchAsync } from '@repo/result';
 
 const result = await tryCatchAsync(() => fetchUser(id));
 return match(result, {
@@ -265,7 +258,7 @@ try {
 
 ```typescript
 // packages/utils/src/__tests__/string.test.ts
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { capitalize, slugify } from '../string';
 
 describe('capitalize', () => {

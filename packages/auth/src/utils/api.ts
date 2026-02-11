@@ -8,7 +8,6 @@ import type {
   SignUpCredentials,
   UpdatePasswordRequest,
 } from '../types';
-
 import { TokenManager } from './token';
 
 /**

@@ -142,8 +142,8 @@ apps/<nom>/
 #### Express.js
 
 ```typescript
-import express from 'express';
 import cors from 'cors';
+import express from 'express';
 import helmet from 'helmet';
 
 const app = express();
@@ -169,8 +169,8 @@ app.listen(port, () => {
 #### Fastify
 
 ```typescript
-import Fastify from 'fastify';
 import cors from '@fastify/cors';
+import Fastify from 'fastify';
 
 const fastify = Fastify({ logger: true });
 const port = parseInt(process.env.PORT || '4000', 10);
@@ -444,7 +444,7 @@ pnpm publish:cli
 Module partagé pour la détection du gestionnaire de packages.
 
 ```javascript
-import { detectPackageManager, getRunCommand, getExecCommand } from './lib/package-manager.mjs';
+import { detectPackageManager, getExecCommand, getRunCommand } from './lib/package-manager.mjs';
 
 const pm = detectPackageManager(ROOT_DIR); // 'pnpm' | 'yarn' | 'npm'
 const runCmd = getRunCommand(pm); // 'pnpm' | 'yarn' | 'npm run'

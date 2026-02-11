@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback } from 'react';
-
 import { useAuthContext } from '../providers/AuthContext';
 import type { AuthUser, UseUserReturn } from '../types';
 

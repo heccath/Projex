@@ -1,18 +1,17 @@
-import { describe, it, expect } from 'vitest';
-
+import { describe, expect, it } from 'vitest';
 import {
   capitalize,
-  slugify,
-  truncate,
-  pick,
-  omit,
-  isEmpty,
   chunk,
-  unique,
-  isEmail,
-  isUrl,
   clamp,
   daysBetween,
+  isEmail,
+  isEmpty,
+  isUrl,
+  omit,
+  pick,
+  slugify,
+  truncate,
+  unique,
 } from './index';
 
 describe('String utilities', () => {

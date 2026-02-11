@@ -2,7 +2,7 @@
   "name": "Projex",
   "version": "1.1.4",
   "private": true,
-  "packageManager": "npm@11.6.2",
+  "packageManager": "pnpm@9.15.4",
   "scripts": {
     "build": "turbo build",
     "dev": "turbo dev --filter='./apps/*'",
@@ -14,16 +14,10 @@
     "test:coverage": "turbo test:coverage",
     "typecheck": "turbo typecheck",
     "clean": "turbo clean && rm -rf node_modules",
-    "nexu:version": "cat \"$PNPM_SCRIPT_SRC_DIR/.nexu-version\" 2>/dev/null || cat .nexu-version",
     "prepare": "husky install",
     "docker:dev": "docker-compose -f docker/docker-compose.dev.yml up",
     "docker:build": "docker-compose -f docker/docker-compose.prod.yml build",
     "docker:prod": "docker-compose -f docker/docker-compose.prod.yml up -d",
-    "generate:app": "node scripts/generate-app.mjs",
-    "audit": "node scripts/audit.mjs",
-    "audit:security": "node scripts/audit.mjs --security",
-    "audit:quality": "node scripts/audit.mjs --quality",
-    "audit:fix": "node scripts/audit.mjs --quality --fix",
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "changeset publish"
@@ -32,6 +26,7 @@
     "@changesets/cli": "^2.27.0",
     "@commitlint/cli": "^20.3.1",
     "@commitlint/config-conventional": "^20.3.1",
+    "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
     "@typescript-eslint/eslint-plugin": "^7.0.0",
     "@typescript-eslint/parser": "^7.0.0",
     "@vitest/coverage-v8": "^2.0.0",
@@ -44,12 +39,8 @@
     "lint-staged": "^16.2.7",
     "prettier": "^3.8.0",
     "prettier-plugin-tailwindcss": "^0.7.2",
-    "turbo": "^2.7.5",
-    "typescript": "^5.4.0",
+    "turbo": "^2.8.0",
+    "typescript": "^5.7.0",
     "vitest": "^2.0.0"
-  },
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ]
+  }
 }

@@ -360,9 +360,9 @@ export function capitalize(str: string): string {
 
 ```typescript
 // apps/web/src/utils.ts
-import { capitalize } from '@repo/utils';
-import type { User } from '@repo/types';
 import { logger } from '@repo/logger';
+import type { User } from '@repo/types';
+import { capitalize } from '@repo/utils';
 
 export function formatUser(user: User): string {
   logger.debug('Formatting user', { userId: user.id });
@@ -373,7 +373,7 @@ export function formatUser(user: User): string {
 ### Error handling avec Result
 
 ```typescript
-import { tryCatchAsync, match } from '@repo/result';
+import { match, tryCatchAsync } from '@repo/result';
 
 const result = await tryCatchAsync(() => fetchUser(id));
 

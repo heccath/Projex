@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projex — Design Directions</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f8fafc; --surface: #ffffff; --border: #e2e8f0;
+    --fg: #0f172a; --muted: #64748b; --muted2: #94a3b8;
+    --primary: #4f46e5; --primary-hover: #4338ca; --primary-subtle: #eef2ff;
+    --success: #059669; --warning: #f59e0b; --destructive: #dc2626;
+    --ai: #8b5cf6; --ai-subtle: #f5f3ff;
+    --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 2px 4px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-lg: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+    --shadow-xl: 0 8px 24px rgba(0,0,0,0.12);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', sans-serif; color: var(--fg); background: var(--bg); font-size: 14px; line-height: 1.5; }
+
+  /* Navigation */
+  .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; align-items: center; gap: 16px; box-shadow: var(--shadow-sm); }
+  .nav-logo { font-weight: 600; font-size: 18px; color: var(--primary); }
+  .nav-tabs { display: flex; gap: 4px; flex: 1; overflow-x: auto; }
+  .nav-tab { padding: 6px 14px; border-radius: var(--radius-md); font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; white-space: nowrap; transition: all 0.15s; border: none; background: none; }
+  .nav-tab:hover { background: var(--bg); color: var(--fg); }
+  .nav-tab.active { background: var(--primary-subtle); color: var(--primary); }
+  .nav-hint { font-size: 12px; color: var(--muted2); }
+
+  /* Sections */
+  .section { display: none; padding: 80px 24px 40px; min-height: 100vh; }
+  .section.active { display: block; }
+  .section-title { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+  .section-desc { font-size: 14px; color: var(--muted); margin-bottom: 24px; max-width: 700px; }
+  .mockup-frame { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); overflow: hidden; max-width: 1200px; margin: 0 auto; }
+
+  /* Tags */
+  .tags { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tag { font-size: 11px; padding: 2px 8px; border-radius: 9999px; font-weight: 500; }
+  .tag-layout { background: #dbeafe; color: #1e40af; }
+  .tag-density { background: #fce7f3; color: #9d174d; }
+  .tag-nav { background: #d1fae5; color: #065f46; }
+  .tag-ai { background: var(--ai-subtle); color: var(--ai); }
+
+  /* Common mockup elements */
+  .sidebar { background: var(--bg); border-right: 1px solid var(--border); }
+  .sidebar-item { padding: 6px 12px; font-size: 13px; color: var(--muted); cursor: pointer; border-radius: var(--radius-sm); display: flex; align-items: center; gap: 8px; }
+  .sidebar-item:hover { background: var(--surface); color: var(--fg); }
+  .sidebar-item.active { background: var(--primary-subtle); color: var(--primary); font-weight: 500; }
+  .sidebar-section { padding: 12px 12px 4px; font-size: 11px; font-weight: 600; color: var(--muted2); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: var(--radius-md); font-size: 13px; font-weight: 500; cursor: pointer; border: none; transition: all 0.15s; }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-ghost { background: transparent; color: var(--muted); }
+  .btn-ghost:hover { background: var(--bg); color: var(--fg); }
+  .btn-ai { background: var(--ai); color: white; }
+  .btn-ai:hover { background: #7c3aed; }
+  .btn-outline { background: transparent; color: var(--fg); border: 1px solid var(--border); }
+  .btn-outline:hover { background: var(--bg); }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 500; }
+  .badge-success { background: #d1fae5; color: var(--success); }
+  .badge-warning { background: #fef3c7; color: #92400e; }
+  .badge-ai { background: var(--ai-subtle); color: var(--ai); }
+  .badge-muted { background: var(--bg); color: var(--muted); }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; }
+  .card:hover { box-shadow: var(--shadow-md); }
+
+  .input-field { width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; font-family: inherit; color: var(--fg); background: var(--surface); outline: none; }
+  .input-field:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(79,70,229,0.15); }
+
+  .doc-content { font-family: 'Libre Baskerville', serif; font-size: 15px; line-height: 1.75; color: #1e293b; }
+  .doc-content h2 { font-size: 20px; margin: 20px 0 8px; font-weight: 700; }
+  .doc-content h3 { font-size: 16px; margin: 16px 0 6px; font-weight: 700; }
+  .doc-content p { margin-bottom: 12px; }
+  .doc-content ul { margin: 0 0 12px 20px; }
+  .doc-content li { margin-bottom: 4px; }
+
+  .skeleton { background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: var(--radius-sm); }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+  .progress-bar { height: 4px; background: var(--bg); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 2px; transition: width 0.3s; }
+
+  .icon { width: 16px; height: 16px; display: inline-block; }
+
+  /* Direction-specific layouts */
+
+  /* D1: Linear Pure */
+  .d1-layout { display: grid; grid-template-columns: 200px 1fr; height: 600px; }
+  .d1-sidebar { width: 200px; padding: 8px; }
+  .d1-main { padding: 16px 24px; overflow-y: auto; }
+  .d1-row { display: flex; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--border); gap: 12px; font-size: 13px; cursor: pointer; }
+  .d1-row:hover { background: var(--bg); }
+  .d1-project-name { font-weight: 500; flex: 1; }
+  .d1-meta { color: var(--muted); font-size: 12px; }
+
+  /* D2: Notion Aéré */
+  .d2-layout { display: grid; grid-template-columns: 240px 1fr; height: 600px; }
+  .d2-sidebar { width: 240px; padding: 12px; }
+  .d2-main { padding: 32px 48px; overflow-y: auto; max-width: 800px; }
+  .d2-block { padding: 16px; margin-bottom: 12px; border-radius: var(--radius-lg); border: 1px solid transparent; transition: all 0.15s; }
+  .d2-block:hover { border-color: var(--border); background: var(--bg); }
+
+  /* D3: Split View */
+  .d3-layout { display: grid; grid-template-columns: 1fr 1fr; height: 600px; }
+  .d3-left { padding: 20px; border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+  .d3-right { padding: 20px; overflow-y: auto; background: var(--bg); }
+  .d3-textarea { flex: 1; width: 100%; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); font-family: inherit; font-size: 14px; line-height: 1.6; resize: none; outline: none; }
+  .d3-textarea:focus { border-color: var(--primary); }
+
+  /* D4: Card Dashboard */
+  .d4-layout { padding: 24px; }
+  .d4-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .d4-card { padding: 20px; cursor: pointer; transition: all 0.2s; }
+  .d4-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .d4-card-title { font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+  .d4-card-desc { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+
+  /* D5: Conversational */
+  .d5-layout { display: grid; grid-template-columns: 400px 1fr; height: 600px; }
+  .d5-chat { padding: 16px; border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+  .d5-messages { flex: 1; overflow-y: auto; padding: 8px 0; }
+  .d5-msg { padding: 10px 14px; border-radius: 12px; margin-bottom: 8px; max-width: 85%; font-size: 14px; line-height: 1.5; }
+  .d5-msg-ai { background: var(--ai-subtle); color: var(--fg); border-bottom-left-radius: 4px; }
+  .d5-msg-user { background: var(--primary); color: white; margin-left: auto; border-bottom-right-radius: 4px; }
+  .d5-input-area { display: flex; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .d5-doc { padding: 24px; overflow-y: auto; }
+
+  /* D6: Document-First */
+  .d6-layout { height: 600px; display: flex; flex-direction: column; }
+  .d6-toolbar { padding: 8px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; background: var(--bg); }
+  .d6-doc-area { flex: 1; padding: 32px; overflow-y: auto; max-width: 720px; margin: 0 auto; width: 100%; }
+
+  /* Comparison view */
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; max-width: 1400px; margin: 0 auto; }
+  .compare-card { border: 2px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; transition: all 0.2s; cursor: pointer; }
+  .compare-card:hover { border-color: var(--primary); }
+  .compare-card.selected { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,0.15); }
+  .compare-label { padding: 12px 16px; background: var(--bg); font-weight: 600; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .compare-preview { height: 300px; overflow: hidden; transform: scale(0.6); transform-origin: top left; width: 166.66%; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">Projex</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showSection('overview')">Vue d'ensemble</button>
+    <button class="nav-tab" onclick="showSection('d1')">1. Linear Pure</button>
+    <button class="nav-tab" onclick="showSection('d2')">2. Notion Aéré</button>
+    <button class="nav-tab" onclick="showSection('d3')">3. Split View</button>
+    <button class="nav-tab" onclick="showSection('d4')">4. Card Dashboard</button>
+    <button class="nav-tab" onclick="showSection('d5')">5. Conversational</button>
+    <button class="nav-tab" onclick="showSection('d6')">6. Document-First</button>
+    <button class="nav-tab" onclick="showSection('compare')">Comparer</button>
+  </div>
+  <div class="nav-hint">Cliquez sur chaque direction pour explorer</div>
+</nav>
+
+<!-- OVERVIEW -->
+<div class="section active" id="overview">
+  <div style="max-width: 900px; margin: 0 auto;">
+    <h1 class="section-title">Design Directions — Projex</h1>
+    <p class="section-desc">6 explorations de design pour l'interface Projex. Chaque direction applique notre fondation visuelle (Slate + Indigo, Inter + Serif, dense) avec une approche différente du layout et de l'interaction.</p>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+      <div class="card" style="cursor: pointer;" onclick="showSection('d1')">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
+          <h3 style="font-weight: 600;">1. Linear Pure</h3>
+          <span class="badge badge-muted">Dense</span>
+        </div>
+        <p style="font-size: 13px; color: var(--muted); margin-bottom: 8px;">Sidebar fine + lignes compactes. Dashboard en liste. Maximum de projets visibles. Navigation ultra-rapide.</p>
+        <div class="tags"><span class="tag tag-layout">List-based</span><span class="tag tag-density">Ultra-dense</span><span class="tag tag-nav">Sidebar 200px</span></div>
+      </div>
+
+      <div class="card" style="cursor: pointer;" onclick="showSection('d2')">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
+          <h3 style="font-weight: 600;">2. Notion Aéré</h3>
+          <span class="badge badge-muted">Aéré</span>
+        </div>
+        <p style="font-size: 13px; color: var(--muted); margin-bottom: 8px;">Blocs larges, whitespace généreux. Focus sur le contenu documentaire. L'interface respire.</p>
+        <div class="tags"><span class="tag tag-layout">Block-based</span><span class="tag tag-density">Aéré</span><span class="tag tag-nav">Sidebar 240px</span></div>
+      </div>
+
+      <div class="card" style="cursor: pointer;" onclick="showSection('d3')">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
+          <h3 style="font-weight: 600;">3. Split View</h3>
+          <span class="badge badge-ai">IA-centric</span>
+        </div>
+        <p style="font-size: 13px; color: var(--muted); margin-bottom: 8px;">Input à gauche, output à droite en temps réel. Style code editor. Voir la génération en direct.</p>
+        <div class="tags"><span class="tag tag-layout">Split 50/50</span><span class="tag tag-ai">Streaming visible</span><span class="tag tag-nav">Tabs</span></div>
+      </div>
+
+      <div class="card" style="cursor: pointer;" onclick="showSection('d4')">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
+          <h3 style="font-weight: 600;">4. Card Dashboard</h3>
+          <span class="badge badge-muted">Visuel</span>
+        </div>
+        <p style="font-size: 13px; color: var(--muted); margin-bottom: 8px;">Grille de cards avec preview. Chaque projet = une card visuelle. Progression visible d'un coup d'œil.</p>
+        <div class="tags"><span class="tag tag-layout">Grid cards</span><span class="tag tag-density">Moyen</span><span class="tag tag-nav">Top nav</span></div>
+      </div>
+
+      <div class="card" style="cursor: pointer;" onclick="showSection('d5')">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
+          <h3 style="font-weight: 600;">5. Conversational</h3>
+          <span class="badge badge-ai">IA-centric</span>
+        </div>
+        <p style="font-size: 13px; color: var(--muted); margin-bottom: 8px;">L'IA au centre. Interface chat pour le mode guidé. La doc se construit via la conversation.</p>
+        <div class="tags"><span class="tag tag-layout">Chat + Doc</span><span class="tag tag-ai">Mode guidé natif</span><span class="tag tag-nav">Dual panel</span></div>
+      </div>
+
+      <div class="card" style="cursor: pointer;" onclick="showSection('d6')">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
+          <h3 style="font-weight: 600;">6. Document-First</h3>
+          <span class="badge badge-muted">Contenu</span>
+        </div>
+        <p style="font-size: 13px; color: var(--muted); margin-bottom: 8px;">Le document est la vue principale. Outils en overlay/toolbar. Focus sur la lecture et l'édition.</p>
+        <div class="tags"><span class="tag tag-layout">Single column</span><span class="tag tag-density">Lisible</span><span class="tag tag-nav">Toolbar flottante</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- D1: LINEAR PURE -->
+<div class="section" id="d1">
+  <h2 class="section-title">Direction 1 — Linear Pure</h2>
+  <p class="section-desc">Ultra-dense, sidebar fine, tout en lignes compactes. Maximise l'information visible. Navigation rapide au clavier. Idéal pour les power users avec plusieurs projets.</p>
+  <div class="tags"><span class="tag tag-layout">List-based</span><span class="tag tag-density">Ultra-dense</span><span class="tag tag-nav">Sidebar 200px</span></div>
+
+  <div class="mockup-frame">
+    <!-- Header -->
+    <div style="padding: 8px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; background: var(--surface);">
+      <span style="font-weight: 600; color: var(--primary); font-size: 15px;">Projex</span>
+      <div style="flex: 1;"></div>
+      <div style="padding: 4px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; cursor: pointer;">
+        <span>⌘K</span> <span>Rechercher...</span>
+      </div>
+      <button class="btn btn-primary" style="padding: 4px 12px; font-size: 12px;">+ Nouveau</button>
+      <div style="width: 28px; height: 28px; border-radius: 9999px; background: var(--primary-subtle); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--primary);">K</div>
+    </div>
+
+    <div class="d1-layout">
+      <!-- Sidebar -->
+      <div class="sidebar d1-sidebar">
+        <div class="sidebar-section">Espace de Karim</div>
+        <div class="sidebar-item active">📋 Tous les projets</div>
+        <div class="sidebar-item">⭐ Favoris</div>
+        <div class="sidebar-item">📝 Brouillons</div>
+        <div class="sidebar-section">Récents</div>
+        <div class="sidebar-item">Projex SaaS</div>
+        <div class="sidebar-item">App Mobile Fitness</div>
+        <div class="sidebar-item">API Marketplace</div>
+        <div class="sidebar-section">Équipe</div>
+        <div class="sidebar-item">👥 Membres (3)</div>
+        <div class="sidebar-item">⚙️ Paramètres</div>
+      </div>
+
+      <!-- Main -->
+      <div class="d1-main">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+          <h3 style="font-size: 16px; font-weight: 600;">Tous les projets</h3>
+          <div style="display: flex; gap: 6px;">
+            <button class="btn btn-ghost" style="font-size: 12px;">Trier ↓</button>
+            <button class="btn btn-ghost" style="font-size: 12px;">Filtrer</button>
+          </div>
+        </div>
+
+        <!-- Project rows -->
+        <div style="border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden;">
+          <div class="d1-row" style="background: var(--bg); font-size: 11px; color: var(--muted2); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; padding: 6px 12px;">
+            <span style="flex: 1;">Projet</span>
+            <span style="width: 100px;">Statut</span>
+            <span style="width: 80px;">Sections</span>
+            <span style="width: 80px;">Prompts</span>
+            <span style="width: 100px;">Modifié</span>
+          </div>
+          <div class="d1-row">
+            <span class="d1-project-name">Projex SaaS Platform</span>
+            <span style="width: 100px;"><span class="badge badge-success">Complet</span></span>
+            <span style="width: 80px; color: var(--muted); font-size: 12px;">8/8</span>
+            <span style="width: 80px; color: var(--muted); font-size: 12px;">12 prêts</span>
+            <span style="width: 100px; color: var(--muted); font-size: 12px;">Il y a 2h</span>
+          </div>
+          <div class="d1-row">
+            <span class="d1-project-name">App Mobile Fitness</span>
+            <span style="width: 100px;"><span class="badge badge-warning">En cours</span></span>
+            <span style="width: 80px; color: var(--muted); font-size: 12px;">5/8</span>
+            <span style="width: 80px; color: var(--muted); font-size: 12px;">—</span>
+            <span style="width: 100px; color: var(--muted); font-size: 12px;">Hier</span>
+          </div>
+          <div class="d1-row">
+            <span class="d1-project-name">API Marketplace</span>
+            <span style="width: 100px;"><span class="badge badge-ai">Génération...</span></span>
+            <span style="width: 80px; color: var(--muted); font-size: 12px;">2/8</span>
+            <span style="width: 80px; color: var(--muted); font-size: 12px;">—</span>
+            <span style="width: 100px; color: var(--muted); font-size: 12px;">Maintenant</span>
+          </div>
+          <div class="d1-row">
+            <span class="d1-project-name">Dashboard Analytics</span>
+            <span style="width: 100px;"><span class="badge badge-muted">Brouillon</span></span>
+            <span style="width: 80px; color: var(--muted); font-size: 12px;">0/8</span>
+            <span style="width: 80px; color: var(--muted); font-size: 12px;">—</span>
+            <span style="width: 100px; color: var(--muted); font-size: 12px;">3 jours</span>
+          </div>
+          <div class="d1-row">
+            <span class="d1-project-name">E-commerce Artisan</span>
+            <span style="width: 100px;"><span class="badge badge-success">Complet</span></span>
+            <span style="width: 80px; color: var(--muted); font-size: 12px;">8/8</span>
+            <span style="width: 80px; color: var(--muted); font-size: 12px;">9 prêts</span>
+            <span style="width: 100px; color: var(--muted); font-size: 12px;">1 semaine</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- D2: NOTION AÉRÉ -->
+<div class="section" id="d2">
+  <h2 class="section-title">Direction 2 — Notion Aéré</h2>
+  <p class="section-desc">Blocs larges, whitespace généreux. Le contenu documentaire est roi. L'interface respire. Chaque section est un bloc hover-editable.</p>
+  <div class="tags"><span class="tag tag-layout">Block-based</span><span class="tag tag-density">Aéré</span><span class="tag tag-nav">Sidebar 240px</span></div>
+
+  <div class="mockup-frame">
+    <div class="d2-layout">
+      <!-- Sidebar -->
+      <div class="sidebar d2-sidebar">
+        <div style="padding: 12px; font-weight: 600; font-size: 15px; color: var(--primary);">Projex</div>
+        <div style="padding: 4px 12px;">
+          <button class="btn btn-primary" style="width: 100%; justify-content: center; margin-bottom: 12px;">+ Nouveau projet</button>
+        </div>
+        <div class="sidebar-section">Projets</div>
+        <div class="sidebar-item active" style="padding: 8px 12px;">
+          <span>📄</span> <span style="flex: 1;">Projex SaaS</span> <span class="badge badge-success" style="font-size: 10px;">8/8</span>
+        </div>
+        <div class="sidebar-item" style="padding: 8px 12px;">
+          <span>📄</span> <span style="flex: 1;">App Fitness</span> <span class="badge badge-warning" style="font-size: 10px;">5/8</span>
+        </div>
+        <div class="sidebar-item" style="padding: 8px 12px;">
+          <span>📄</span> <span>API Marketplace</span>
+        </div>
+      </div>
+
+      <!-- Main content -->
+      <div class="d2-main">
+        <div style="margin-bottom: 24px;">
+          <h1 style="font-family: 'Libre Baskerville', serif; font-size: 28px; font-weight: 700; margin-bottom: 6px;">Projex SaaS Platform</h1>
+          <p style="color: var(--muted); font-size: 14px;">Créé le 8 fév 2026 · 8 sections · 12 prompts</p>
+        </div>
+
+        <!-- Section blocks -->
+        <div class="d2-block">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+            <h3 style="font-family: 'Libre Baskerville', serif; font-size: 18px;">Vision Produit</h3>
+            <div style="display: flex; gap: 4px; opacity: 0.5;">
+              <button class="btn btn-ghost" style="font-size: 11px; padding: 2px 8px;">✏️ Éditer</button>
+              <button class="btn btn-ghost" style="font-size: 11px; padding: 2px 8px; color: var(--ai);">🔄 Regénérer</button>
+            </div>
+          </div>
+          <div class="doc-content">
+            <p>Projex est une plateforme SaaS B2B freemium qui transforme une description en langage naturel en documentation projet structurée complète en moins de 30 minutes...</p>
+          </div>
+        </div>
+
+        <div class="d2-block">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+            <h3 style="font-family: 'Libre Baskerville', serif; font-size: 18px;">Utilisateurs Cibles</h3>
+            <div style="display: flex; gap: 4px; opacity: 0.5;">
+              <button class="btn btn-ghost" style="font-size: 11px; padding: 2px 8px;">✏️ Éditer</button>
+              <button class="btn btn-ghost" style="font-size: 11px; padding: 2px 8px; color: var(--ai);">🔄 Regénérer</button>
+            </div>
+          </div>
+          <div class="doc-content">
+            <p><strong>Karim (PM Freelance, 32 ans)</strong> — Utilisateur principal. Gère 3-5 projets simultanément. Crée des projets, décrit en langage naturel...</p>
+          </div>
+        </div>
+
+        <div class="d2-block" style="border: 1px dashed var(--ai); background: var(--ai-subtle);">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+            <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--ai); animation: pulse 1.5s infinite;"></div>
+            <h3 style="font-family: 'Libre Baskerville', serif; font-size: 18px; color: var(--ai);">Stack Technique</h3>
+            <span style="font-size: 12px; color: var(--ai);">Génération en cours...</span>
+          </div>
+          <div class="doc-content" style="opacity: 0.7;">
+            <p>Next.js 14 avec App Router pour le frontend, NestJS pour l'API backend...</p>
+            <div class="skeleton" style="height: 14px; width: 80%; margin-top: 8px;"></div>
+            <div class="skeleton" style="height: 14px; width: 60%; margin-top: 6px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- D3: SPLIT VIEW -->
+<div class="section" id="d3">
+  <h2 class="section-title">Direction 3 — Split View</h2>
+  <p class="section-desc">Input à gauche, output à droite. Le PM voit la documentation se construire en temps réel pendant qu'il écrit. Style IDE/code editor.</p>
+  <div class="tags"><span class="tag tag-layout">Split 50/50</span><span class="tag tag-ai">Streaming visible</span><span class="tag tag-nav">Tabs</span></div>
+
+  <div class="mockup-frame">
+    <!-- Tabs header -->
+    <div style="padding: 8px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px;">
+      <span style="font-weight: 600; color: var(--primary); font-size: 14px;">Projex</span>
+      <span style="color: var(--border);">|</span>
+      <button class="btn btn-ghost" style="font-size: 12px; padding: 4px 8px;">📋 Dashboard</button>
+      <button class="btn" style="font-size: 12px; padding: 4px 8px; background: var(--primary-subtle); color: var(--primary);">📄 Projex SaaS</button>
+      <div style="flex: 1;"></div>
+      <span class="badge badge-ai">Mode Libre</span>
+      <button class="btn btn-ghost" style="font-size: 12px;">Mode Guidé →</button>
+    </div>
+
+    <div class="d3-layout">
+      <!-- Left: Input -->
+      <div class="d3-left">
+        <div style="font-size: 12px; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between;">
+          <span>Description du projet</span>
+          <span>847 caractères · <span style="color: var(--success);">Suffisant pour générer</span></span>
+        </div>
+        <textarea class="d3-textarea" placeholder="Décrivez votre projet comme si vous l'expliquiez à un collègue...">Je veux créer une plateforme SaaS B2B qui permet aux Project Managers de transformer une description en langage naturel en documentation projet structurée complète.
+
+L'idée c'est qu'un PM freelance puisse décrire son projet en quelques paragraphes, et l'IA génère automatiquement un PRD, des specs techniques, une architecture, et des prompts IA contextualisés.
+
+Les utilisateurs principaux sont des PMs freelance qui gèrent 3-5 projets en même temps. Ils veulent gagner du temps sur la structuration de leur documentation projet.
+
+Stack : Next.js, NestJS, PostgreSQL. Modèle freemium avec 3 tiers.</textarea>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px;">
+          <button class="btn btn-ghost" style="font-size: 12px;">Effacer</button>
+          <button class="btn btn-ai">✨ Générer la documentation</button>
+        </div>
+      </div>
+
+      <!-- Right: Output -->
+      <div class="d3-right">
+        <div style="font-size: 12px; color: var(--muted); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+          <span>Documentation générée</span>
+          <div class="progress-bar" style="flex: 1; max-width: 200px;">
+            <div class="progress-fill" style="width: 65%; background: var(--ai);"></div>
+          </div>
+          <span style="color: var(--ai);">5/8 sections</span>
+        </div>
+
+        <div class="card" style="margin-bottom: 8px; padding: 12px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+            <span style="font-weight: 600; font-size: 13px;">✅ Vision Produit</span>
+            <button class="btn btn-ghost" style="font-size: 11px; padding: 2px 6px; color: var(--ai);">🔄</button>
+          </div>
+          <p class="doc-content" style="font-size: 13px; line-height: 1.6;">Plateforme SaaS B2B freemium transformant des descriptions en langage naturel en documentation projet structurée...</p>
+        </div>
+
+        <div class="card" style="margin-bottom: 8px; padding: 12px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+            <span style="font-weight: 600; font-size: 13px;">✅ Utilisateurs Cibles</span>
+            <button class="btn btn-ghost" style="font-size: 11px; padding: 2px 6px; color: var(--ai);">🔄</button>
+          </div>
+          <p class="doc-content" style="font-size: 13px; line-height: 1.6;">PM Freelance (persona principal), Reviewer (accès lecture), Admin (gestion équipe)...</p>
+        </div>
+
+        <div class="card" style="margin-bottom: 8px; padding: 12px; border-color: var(--ai); background: var(--ai-subtle);">
+          <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+            <div style="width: 6px; height: 6px; border-radius: 50%; background: var(--ai); animation: pulse 1.5s infinite;"></div>
+            <span style="font-weight: 600; font-size: 13px; color: var(--ai);">Exigences Fonctionnelles</span>
+          </div>
+          <p class="doc-content" style="font-size: 13px; line-height: 1.6;">FR-01: Le système doit permettre la création de projet via description en langage naturel...</p>
+          <div class="skeleton" style="height: 12px; width: 70%; margin-top: 6px;"></div>
+        </div>
+
+        <div class="card" style="margin-bottom: 8px; padding: 12px; opacity: 0.4;">
+          <span style="font-weight: 600; font-size: 13px; color: var(--muted);">⏳ Stack Technique</span>
+        </div>
+        <div class="card" style="margin-bottom: 8px; padding: 12px; opacity: 0.3;">
+          <span style="font-weight: 600; font-size: 13px; color: var(--muted);">⏳ Architecture</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- D4: CARD DASHBOARD -->
+<div class="section" id="d4">
+  <h2 class="section-title">Direction 4 — Card Dashboard</h2>
+  <p class="section-desc">Dashboard en grille de cards visuelles. Chaque projet est une card avec preview et indicateur de progression. Vision d'ensemble immédiate.</p>
+  <div class="tags"><span class="tag tag-layout">Grid cards</span><span class="tag tag-density">Moyen</span><span class="tag tag-nav">Top nav</span></div>
+
+  <div class="mockup-frame">
+    <!-- Header -->
+    <div style="padding: 12px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 16px;">
+      <span style="font-weight: 600; color: var(--primary); font-size: 16px;">Projex</span>
+      <div style="flex: 1;"></div>
+      <input class="input-field" placeholder="Rechercher un projet..." style="max-width: 280px; font-size: 13px; padding: 6px 12px;">
+      <button class="btn btn-primary">+ Nouveau projet</button>
+      <div style="width: 32px; height: 32px; border-radius: 9999px; background: var(--primary-subtle); display: flex; align-items: center; justify-content: center; font-weight: 600; color: var(--primary); font-size: 13px;">K</div>
+    </div>
+
+    <div class="d4-layout">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+        <div>
+          <h2 style="font-size: 18px; font-weight: 600;">Mes projets</h2>
+          <p style="font-size: 13px; color: var(--muted);">4 projets · 2 complets · 1 en cours</p>
+        </div>
+        <div style="display: flex; gap: 6px;">
+          <button class="btn btn-outline" style="font-size: 12px;">Grille</button>
+          <button class="btn btn-ghost" style="font-size: 12px;">Liste</button>
+        </div>
+      </div>
+
+      <div class="d4-grid">
+        <!-- Card 1 -->
+        <div class="card d4-card">
+          <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
+            <div class="d4-card-title">Projex SaaS Platform</div>
+            <span class="badge badge-success">Complet</span>
+          </div>
+          <div class="d4-card-desc">Plateforme SaaS B2B de génération de documentation projet par IA</div>
+          <div class="progress-bar" style="margin-bottom: 8px;">
+            <div class="progress-fill" style="width: 100%; background: var(--success);"></div>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--muted);">
+            <span>8/8 sections</span>
+            <span>12 prompts</span>
+          </div>
+          <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; gap: 6px;">
+            <button class="btn btn-ghost" style="font-size: 11px; flex: 1; justify-content: center;">📋 Copier prompts</button>
+            <button class="btn btn-ghost" style="font-size: 11px; flex: 1; justify-content: center;">👥 Inviter</button>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="card d4-card">
+          <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
+            <div class="d4-card-title">App Mobile Fitness</div>
+            <span class="badge badge-warning">En cours</span>
+          </div>
+          <div class="d4-card-desc">Application de suivi fitness avec plans personnalisés par IA</div>
+          <div class="progress-bar" style="margin-bottom: 8px;">
+            <div class="progress-fill" style="width: 62%; background: var(--warning);"></div>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--muted);">
+            <span>5/8 sections</span>
+            <span>—</span>
+          </div>
+          <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);">
+            <button class="btn btn-ai" style="font-size: 11px; width: 100%; justify-content: center;">✨ Continuer la génération</button>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="card d4-card" style="border: 1px dashed var(--ai);">
+          <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
+            <div class="d4-card-title" style="color: var(--ai);">API Marketplace</div>
+            <span class="badge badge-ai">Génération...</span>
+          </div>
+          <div class="d4-card-desc">Marketplace d'APIs avec documentation automatique</div>
+          <div class="progress-bar" style="margin-bottom: 8px;">
+            <div class="progress-fill" style="width: 25%; background: var(--ai);"></div>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--ai);">
+            <span>2/8 sections</span>
+            <span>En cours...</span>
+          </div>
+          <div style="margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--ai);">
+            <div class="skeleton" style="height: 28px; width: 100%;"></div>
+          </div>
+        </div>
+
+        <!-- New project card -->
+        <div class="card d4-card" style="border: 2px dashed var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 180px; cursor: pointer;">
+          <div style="width: 40px; height: 40px; border-radius: var(--radius-lg); background: var(--primary-subtle); display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--primary); margin-bottom: 8px;">+</div>
+          <span style="font-weight: 500; color: var(--muted);">Nouveau projet</span>
+          <span style="font-size: 12px; color: var(--muted2); margin-top: 2px;">Décrivez et générez</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- D5: CONVERSATIONAL -->
+<div class="section" id="d5">
+  <h2 class="section-title">Direction 5 — Conversational</h2>
+  <p class="section-desc">L'IA au centre de l'expérience. Interface chat à gauche pour le mode guidé, documentation qui se construit à droite. Le PM dialogue, la doc émerge.</p>
+  <div class="tags"><span class="tag tag-layout">Chat + Doc</span><span class="tag tag-ai">Mode guidé natif</span><span class="tag tag-nav">Dual panel</span></div>
+
+  <div class="mockup-frame">
+    <div style="padding: 8px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px;">
+      <span style="font-weight: 600; color: var(--primary); font-size: 14px;">Projex</span>
+      <span style="color: var(--border);">|</span>
+      <span style="font-weight: 500; font-size: 13px;">App Mobile Fitness</span>
+      <div style="flex: 1;"></div>
+      <button class="btn btn-ghost" style="font-size: 12px;">Mode Libre</button>
+      <span class="badge badge-ai">Mode Guidé actif</span>
+    </div>
+
+    <div class="d5-layout">
+      <!-- Chat -->
+      <div class="d5-chat">
+        <div style="font-size: 12px; color: var(--muted); margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+          <div style="width: 6px; height: 6px; border-radius: 50%; background: var(--ai);"></div>
+          Assistant Projex · Question 3/6
+        </div>
+        <div class="d5-messages">
+          <div class="d5-msg d5-msg-ai">Bonjour ! Je vais vous aider à structurer votre projet. Commençons par l'essentiel : <strong>quel problème votre application résout-elle ?</strong></div>
+          <div class="d5-msg d5-msg-user">Les gens veulent suivre leur progression fitness mais les apps existantes sont trop complexes. Je veux quelque chose de simple avec des plans personnalisés.</div>
+          <div class="d5-msg d5-msg-ai">Excellent. La simplicité est un différenciateur fort. <strong>Qui sont vos utilisateurs principaux ?</strong> (âge, niveau fitness, habitudes)</div>
+          <div class="d5-msg d5-msg-user">Des débutants en fitness, 25-40 ans, qui veulent s'y mettre mais sont intimidés par les apps complexes.</div>
+          <div class="d5-msg d5-msg-ai">Parfait — des débutants qui ont besoin d'être guidés, pas submergés. Maintenant, <strong>quelle est la fonctionnalité clé qui rend votre app unique ?</strong></div>
+        </div>
+        <div class="d5-input-area">
+          <input class="input-field" placeholder="Votre réponse..." style="flex: 1; font-size: 13px;">
+          <button class="btn btn-ai" style="padding: 6px 12px;">→</button>
+        </div>
+      </div>
+
+      <!-- Doc preview -->
+      <div class="d5-doc" style="background: var(--bg);">
+        <div style="font-size: 12px; color: var(--muted); margin-bottom: 16px;">Documentation en construction · 2 sections complètes</div>
+
+        <div class="card" style="margin-bottom: 12px;">
+          <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+            <span style="color: var(--success);">✓</span>
+            <span style="font-weight: 600; font-size: 14px;">Vision Produit</span>
+          </div>
+          <div class="doc-content" style="font-size: 13px;">
+            <p>Application fitness simplifiée ciblant les débutants intimidés par la complexité des solutions existantes. Plans personnalisés par IA adaptés au niveau et aux objectifs.</p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 12px;">
+          <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+            <span style="color: var(--success);">✓</span>
+            <span style="font-weight: 600; font-size: 14px;">Utilisateurs Cibles</span>
+          </div>
+          <div class="doc-content" style="font-size: 13px;">
+            <p><strong>Persona principal :</strong> Débutant fitness, 25-40 ans, intimidé par la complexité, cherche un accompagnement simple et bienveillant.</p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 12px; opacity: 0.4; border-style: dashed;">
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span style="color: var(--muted2);">○</span>
+            <span style="font-weight: 500; font-size: 14px; color: var(--muted);">Fonctionnalités Clés</span>
+            <span style="font-size: 11px; color: var(--ai);">← prochaine question</span>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 12px; opacity: 0.2; border-style: dashed;">
+          <span style="font-weight: 500; font-size: 14px; color: var(--muted2);">Stack Technique</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- D6: DOCUMENT-FIRST -->
+<div class="section" id="d6">
+  <h2 class="section-title">Direction 6 — Document-First</h2>
+  <p class="section-desc">Le document est la vue principale, centré et lisible. Les outils (édition, regénération, prompts) sont dans une toolbar flottante. Focus sur la qualité de lecture.</p>
+  <div class="tags"><span class="tag tag-layout">Single column</span><span class="tag tag-density">Lisible</span><span class="tag tag-nav">Toolbar flottante</span></div>
+
+  <div class="mockup-frame">
+    <div class="d6-layout">
+      <!-- Toolbar -->
+      <div class="d6-toolbar">
+        <span style="font-weight: 600; color: var(--primary); font-size: 14px;">Projex</span>
+        <span style="color: var(--border);">|</span>
+        <button class="btn btn-ghost" style="font-size: 12px;">← Dashboard</button>
+        <span style="font-weight: 500; font-size: 13px;">Projex SaaS Platform</span>
+        <div style="flex: 1;"></div>
+        <div style="display: flex; gap: 2px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 2px;">
+          <button class="btn" style="font-size: 11px; padding: 3px 8px; background: var(--primary-subtle); color: var(--primary);">📄 Documentation</button>
+          <button class="btn btn-ghost" style="font-size: 11px; padding: 3px 8px;">⚡ Prompts</button>
+          <button class="btn btn-ghost" style="font-size: 11px; padding: 3px 8px;">👥 Partage</button>
+        </div>
+        <button class="btn btn-outline" style="font-size: 12px;">✏️ Modifier l'input</button>
+      </div>
+
+      <!-- Document area -->
+      <div class="d6-doc-area">
+        <!-- Progress overview -->
+        <div style="display: flex; gap: 6px; margin-bottom: 24px; flex-wrap: wrap;">
+          <span class="badge badge-success">✓ Vision</span>
+          <span class="badge badge-success">✓ Users</span>
+          <span class="badge badge-success">✓ Features</span>
+          <span class="badge badge-success">✓ NFRs</span>
+          <span class="badge badge-success">✓ Stack</span>
+          <span class="badge badge-success">✓ Architecture</span>
+          <span class="badge badge-warning">⏳ API</span>
+          <span class="badge badge-muted">○ Déploiement</span>
+        </div>
+
+        <!-- Document content -->
+        <div class="doc-content">
+          <h1 style="font-family: 'Libre Baskerville', serif; font-size: 28px; margin-bottom: 4px;">Projex SaaS Platform</h1>
+          <p style="color: var(--muted); font-family: 'Inter', sans-serif; font-size: 13px; margin-bottom: 24px;">Documentation projet · Dernière modification il y a 2h · Par Karim</p>
+
+          <div style="position: relative; padding: 16px; margin: -16px; border-radius: var(--radius-lg); transition: all 0.15s; cursor: pointer;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='transparent'">
+            <div style="position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; opacity: 0;">
+              <button class="btn btn-ghost" style="font-size: 11px; padding: 2px 8px;">✏️</button>
+              <button class="btn" style="font-size: 11px; padding: 2px 8px; background: var(--ai-subtle); color: var(--ai);">🔄 Regénérer</button>
+              <button class="btn btn-ghost" style="font-size: 11px; padding: 2px 8px;">📋</button>
+            </div>
+            <h2>Vision Produit</h2>
+            <p>Projex est une plateforme SaaS B2B freemium qui transforme une description en langage naturel en documentation projet structurée complète en moins de 30 minutes, puis génère des prompts IA contextualisés exploitables dans Claude Code ou d'autres outils.</p>
+            <p>Le différenciateur clé : là où Notion et Jira organisent, Projex <em>produit</em>.</p>
+          </div>
+
+          <div style="padding: 16px; margin: -16px; border-radius: var(--radius-lg);">
+            <h2>Utilisateurs Cibles</h2>
+            <h3>Karim — PM Freelance, 32 ans</h3>
+            <p>Utilisateur principal. Gère 3-5 projets simultanément. Crée des projets, décrit en langage naturel, génère la documentation et les prompts, invite des reviewers.</p>
+            <ul>
+              <li>Niveau tech intermédiaire</li>
+              <li>Actuellement sur Notion/Jira (payants)</li>
+              <li>Frustration : heures perdues à structurer manuellement</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COMPARE -->
+<div class="section" id="compare">
+  <h2 class="section-title">Comparer les directions</h2>
+  <p class="section-desc">Cliquez sur les directions pour les sélectionner. Comparez leurs forces et faiblesses.</p>
+
+  <div style="max-width: 1200px; margin: 0 auto;">
+    <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 24px;">
+      <thead>
+        <tr style="border-bottom: 2px solid var(--border);">
+          <th style="text-align: left; padding: 8px 12px; font-weight: 600;">Critère</th>
+          <th style="padding: 8px 6px; font-weight: 600;">1. Linear</th>
+          <th style="padding: 8px 6px; font-weight: 600;">2. Notion</th>
+          <th style="padding: 8px 6px; font-weight: 600;">3. Split</th>
+          <th style="padding: 8px 6px; font-weight: 600;">4. Cards</th>
+          <th style="padding: 8px 6px; font-weight: 600;">5. Chat</th>
+          <th style="padding: 8px 6px; font-weight: 600;">6. Doc</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom: 1px solid var(--border);">
+          <td style="padding: 8px 12px; font-weight: 500;">Densité d'information</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐</td>
+        </tr>
+        <tr style="border-bottom: 1px solid var(--border);">
+          <td style="padding: 8px 12px; font-weight: 500;">Expérience IA visible</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐</td>
+        </tr>
+        <tr style="border-bottom: 1px solid var(--border);">
+          <td style="padding: 8px 12px; font-weight: 500;">Lisibilité document</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐⭐</td>
+        </tr>
+        <tr style="border-bottom: 1px solid var(--border);">
+          <td style="padding: 8px 12px; font-weight: 500;">Multi-projets</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐</td>
+        </tr>
+        <tr style="border-bottom: 1px solid var(--border);">
+          <td style="padding: 8px 12px; font-weight: 500;">Mode guidé naturel</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐</td>
+        </tr>
+        <tr style="border-bottom: 1px solid var(--border);">
+          <td style="padding: 8px 12px; font-weight: 500;">Crédibilité reviewer</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐⭐</td>
+        </tr>
+        <tr>
+          <td style="padding: 8px 12px; font-weight: 500;">Responsive mobile</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐</td>
+          <td style="padding: 8px 6px; text-align: center;">⭐⭐⭐</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="card" style="padding: 20px; background: var(--primary-subtle); border-color: var(--primary);">
+      <h3 style="font-weight: 600; margin-bottom: 8px; color: var(--primary);">Recommandation : Approche hybride</h3>
+      <p style="font-size: 14px; line-height: 1.6;">Combiner les forces de plusieurs directions :</p>
+      <ul style="font-size: 14px; line-height: 1.8; margin-top: 8px; margin-left: 20px;">
+        <li><strong>Dashboard :</strong> Direction 1 (Linear) pour la liste de projets — dense, rapide, multi-projets</li>
+        <li><strong>Création/Input :</strong> Direction 3 (Split View) pour la phase d'input/génération — voir le résultat en temps réel</li>
+        <li><strong>Mode guidé :</strong> Direction 5 (Conversational) pour le mode guidé — naturel, progressif</li>
+        <li><strong>Lecture/Review :</strong> Direction 6 (Document-First) pour la vue reviewer — crédible, lisible</li>
+        <li><strong>Édition :</strong> Direction 2 (Notion) pour l'édition section par section — blocs hover-editable</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<style>@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }</style>
+
+<script>
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => {
+    if (t.textContent.toLowerCase().includes(id === 'overview' ? 'vue' : id === 'compare' ? 'comparer' : id.replace('d',''))) t.classList.add('active');
+  });
+  window.scrollTo(0, 0);
+}
+</script>
+
+</body>
+</html>

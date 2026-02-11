@@ -1,5 +1,4 @@
 import { cookies } from 'next/headers';
-
 import type { AuthSession, AuthUser, TokenPayload } from '../types';
 
 const ACCESS_TOKEN_KEY = 'auth_access_token';

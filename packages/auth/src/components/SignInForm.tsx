@@ -1,10 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-
 import { useAuth } from '../hooks/useAuth';
 import type { AuthError, SignInFormProps } from '../types';
-
 import { SocialButtons } from './SocialButtons';
 
 /**

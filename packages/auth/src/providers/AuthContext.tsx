@@ -9,7 +9,6 @@ import React, {
   useReducer,
   useRef,
 } from 'react';
-
 import type {
   AuthConfig,
   AuthError,

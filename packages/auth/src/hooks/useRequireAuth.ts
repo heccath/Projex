@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect } from 'react';
-
 import { useAuth } from './useAuth';
 
 interface UseRequireAuthOptions {
